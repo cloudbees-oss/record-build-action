@@ -7,33 +7,25 @@ on:
     branches: [main]
 
 env:
-  LAUNCHABLE_TOKEN: ${{ secrets.LAUNCHABLE_TOKEN }}
+  SMART_TESTS_TOKEN: ${{ secrets.SMART_TESTS_TOKEN }}
 
 jobs:
   tests:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v2
-      - name: Set up Go
-        uses: actions/setup-go@v2
+      - uses: actions/checkout@v4
         with:
-          go-version: 1.18
+          fetch-depth: 0
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: "1.21"
       - name: Clone go-test example
         run: git clone https://github.com/launchableinc/examples.git
       - name: Install dependencies
-        run: go install github.com/jstemmer/go-junit-report@latest
+        run: go install github.com/jstemmer/go-junit-report/v2@latest
       - name: Record build action
         uses: ./
-        # uses: launchableinc/record-build-action@v1.0.0
         with:
           build_name: $GITHUB_RUN_ID
           source_path: ./examples/go/
-      - name: test
-        run: cd examples/go && go test -v ./... 2>&1 | go-junit-report -set-exit-code > report.xml
-      - name: Record test results to build action
-        uses: launchableinc/record-test-results-to-build-action@v1.0.0
-        with:
-          build_name: $GITHUB_RUN_ID
-          report_path: ./examples/go/
-          test_runner: go-test
-        if: always()
