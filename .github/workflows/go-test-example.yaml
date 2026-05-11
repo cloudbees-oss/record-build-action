@@ -29,3 +29,13 @@ jobs:
         with:
           build_name: $GITHUB_RUN_ID
           source_path: ./examples/go/
+      - name: test
+        run: cd examples/go && go test -v ./... 2>&1 | go-junit-report -set-exit-code > report.xml
+      - name: Record test results
+        uses: cloudbees-oss/record-test-results-to-build-action@main
+        with:
+          build_name: $GITHUB_RUN_ID
+          report_path: ./examples/go/
+          test_runner: go-test
+          test_suite: go-test-example
+        if: always()
